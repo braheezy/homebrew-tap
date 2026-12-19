@@ -1,8 +1,14 @@
 class Wick < Formula
   desc "Native Docker-compatible client for Wisp on Apple Silicon"
   homepage "https://github.com/braheezy/wick"
-  url "https://github.com/braheezy/wick.git", revision: "f89505dfcb1996db87d139717e6e1cfbd3969c99"
-  version "0.0.0"
+  url "https://github.com/braheezy/wick.git", tag: "v0.1.0", revision: "8eb36af3389edd8127f15b73f1567a68a9786d8d"
+  version "0.1.0"
+
+  bottle do
+    root_url "https://github.com/braheezy/wick/releases/download/v0.1.0"
+    sha256 arm64_sequoia: "b0a1b15428374201bc762756947c8247062b0aef770720945d6f2a19ea4e3acb"
+  end
+
   license "Apache-2.0"
   head "https://github.com/braheezy/wick.git", branch: "main"
 
