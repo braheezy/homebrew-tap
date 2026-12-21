@@ -1,12 +1,12 @@
 class Wick < Formula
   desc "Native Docker-compatible client for Wisp on Apple Silicon"
   homepage "https://github.com/braheezy/wick"
-  url "https://github.com/braheezy/wick.git", tag: "v0.2.0", revision: "21467f2c791dc1a1fe334770edf29e583d1d4366"
-  version "0.2.0"
+  url "https://github.com/braheezy/wick.git", tag: "v0.3.0", revision: "364cfb2689bcdad072f6979a4c4808fc28a4c4a1"
+  version "0.3.0"
 
   bottle do
-    root_url "https://github.com/braheezy/wick/releases/download/v0.2.0"
-    sha256 arm64_tahoe: "836c9068d7097fd3551a0f9591dec14a02fe5dbf2950b1bf209654b750245e8f"
+    root_url "https://github.com/braheezy/wick/releases/download/v0.3.0"
+    sha256 arm64_tahoe: "b7183053ec50f642e2c3c518eef78950cb4f369158a886a80b8a4dc01c59d720"
   end
 
   license "Apache-2.0"
@@ -15,11 +15,6 @@ class Wick < Formula
   depends_on arch: :arm64
   depends_on macos: :tahoe
   depends_on "dtc" => :build
-  depends_on "docker"
-  depends_on "docker-buildx"
-  depends_on "e2fsprogs"
-  depends_on "libslirp"
-  depends_on "python"
 
   allow_network_access! :build
 
@@ -28,33 +23,33 @@ class Wick < Formula
     sha256 "b607e9b9234790a008116ae5bdb71c6243b84b9fb42a53a9e70fde41c06c536a"
   end
 
-  resource "stream" do
-    url "https://github.com/braheezy/wick/releases/download/v0.2.0/wick-linux-stream", using: :nounzip
-    sha256 "a4d15915e09cfd977f45958e5a8887099b92f4f43f65fb146a02aa118da037e2"
-  end
-
-  resource "builder" do
-    url "https://github.com/braheezy/wick/releases/download/v0.2.0/wick-linux-builder", using: :nounzip
-    sha256 "3488119f3031696bfd08a32494040964db47ac420a4cbf0c9ce9b59d3c91d99c"
+  resource "kernels" do
+    url "https://github.com/braheezy/wick/releases/download/v0.3.0/wick-kernels-arm64.tar"
+    sha256 "7af949c2ee4abd558b123b1fe4878da31261c82bd9763b188344624e814270b9"
   end
 
   def install
+    pkgshare.install "LICENSE"
     resource("zig").stage buildpath/"toolchain"
-    system buildpath/"toolchain/zig", "build", "wick-runtime", "wick-builder",
-           "--prefix", prefix, "-Doptimize=ReleaseSafe", "-Dwick=true", "-Dtree=true",
-           "-Dfs-root=/", "-Dwick-parity=true", "-Dwick-volumes=true", "-Dwick-nat=true"
-    resource("stream").stage { pkgshare.install "wick-linux-stream" => "Image" }
-    resource("builder").stage { pkgshare.install "wick-linux-builder" => "builder.Image" }
-    libexec.install bin/"wick-builder", "wick/harness/builder_disk.py"
+    resource("kernels").stage buildpath/"kernels"
+    system buildpath/"toolchain/zig", "build", "wick-runtime", "--prefix", prefix,
+           "-Doptimize=ReleaseSafe", "-Dmanaged=true", "-Dwick-version=#{version}",
+           "-Dkernel-dir=#{buildpath}/kernels"
   end
 
   test do
-    %w[NOTICE LICENSE.libxev LICENSE.libyaml Image builder.Image].each do |name|
+    assert_equal %w[wick-builder wick-engine], libexec.children.map { |path| path.basename.to_s }.sort
+    %w[LICENSE NOTICE LICENSE.libslirp LICENSE.libxev LICENSE.zig-yaml Image builder.Image].each do |name|
       assert_predicate pkgshare/name, :file?
     end
     %w[wick-engine wick-builder].each do |name|
       system "/usr/bin/codesign", "--verify", "--strict", libexec/name
       assert_match "com.apple.security.hypervisor", shell_output("/usr/bin/codesign -d --entitlements - --xml #{libexec/name}")
+    end
+    [bin/"wick", libexec/"wick-engine", libexec/"wick-builder"].each do |exe|
+      shell_output("/usr/bin/otool -L #{exe}").lines.drop(1).each do |line|
+        assert_match %r{^\s*/(?:usr/lib|System/Library)/}, line
+      end
     end
     assert_equal "stopped", shell_output("#{bin}/wick engine status").strip
     (testpath/"compose.yaml").write <<~YAML
