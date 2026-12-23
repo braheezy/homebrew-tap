@@ -1,12 +1,12 @@
 class Zaza < Formula
   desc "Game Boy Advance emulator for macOS"
   homepage "https://github.com/braheezy/zaza"
-  url "https://github.com/braheezy/zaza.git", tag: "v0.1.0", revision: "0ca7fa13580e9972f3a2e7032934a8a13e95041e"
-  version "0.1.0"
+  url "https://github.com/braheezy/zaza.git", tag: "v0.2.0", revision: "4322b07815a33faa5c99c63021bf967f51bed550"
+  version "0.2.0"
 
   bottle do
-    root_url "https://github.com/braheezy/zaza/releases/download/v0.1.0"
-    sha256 arm64_sequoia: "acd1d4efb22e04eb0c6d52ceeef3c9a7a40276a0963aa6b4b0e08768a0a08b82"
+    root_url "https://github.com/braheezy/zaza/releases/download/v0.2.0"
+    sha256 arm64_golden_gate: "2387eb63760e3911ed6c511b5f58701305e3ab3bf8df0c6111af227f25d392c9"
   end
 
   head "https://github.com/braheezy/zaza.git", branch: "main"
