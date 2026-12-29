@@ -1,12 +1,12 @@
 class Wick < Formula
   desc "Native Docker-compatible client for Wisp on Apple Silicon"
   homepage "https://github.com/braheezy/wick"
-  url "https://github.com/braheezy/wick.git", tag: "v0.3.0", revision: "364cfb2689bcdad072f6979a4c4808fc28a4c4a1"
-  version "0.3.0"
+  url "https://github.com/braheezy/wick.git", tag: "v0.4.0", revision: "27535f0cb118d8632b856be582a31af276370dc7"
+  version "0.4.0"
 
   bottle do
-    root_url "https://github.com/braheezy/wick/releases/download/v0.3.0"
-    sha256 arm64_tahoe: "b7183053ec50f642e2c3c518eef78950cb4f369158a886a80b8a4dc01c59d720"
+    root_url "https://github.com/braheezy/wick/releases/download/v0.4.0"
+    sha256 arm64_golden_gate: "56ff6c3b7717da98cd9a35b05e8ef0d6caaf147a55aee645ca7ac015d51b9f21"
   end
 
   license "Apache-2.0"
@@ -24,8 +24,8 @@ class Wick < Formula
   end
 
   resource "kernels" do
-    url "https://github.com/braheezy/wick/releases/download/v0.3.0/wick-kernels-arm64.tar"
-    sha256 "7af949c2ee4abd558b123b1fe4878da31261c82bd9763b188344624e814270b9"
+    url "https://github.com/braheezy/wick/releases/download/v0.4.0/wick-kernels-arm64.tar"
+    sha256 "588a390438e7890eaa11b9ae11b2be7a26c6ccc13abe983549600f33b16ae660"
   end
 
   def install
@@ -51,7 +51,7 @@ class Wick < Formula
         assert_match %r{^\s*/(?:usr/lib|System/Library)/}, line
       end
     end
-    assert_equal "stopped", shell_output("#{bin}/wick engine status").strip
+    assert_match(/^Engine\s+stopped$/, shell_output("#{bin}/wick engine status"))
     (testpath/"compose.yaml").write <<~YAML
       services:
         web:
